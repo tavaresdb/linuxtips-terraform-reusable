@@ -1,1 +1,1 @@
-# linuxtips-terraform-reusable
+Esse repositório conta com um workflow reutilizável que executa `terraform validate` e `terraform plan`, salva o plano como artefato e o disponibiliza para o job de apply - a autenticação com a AWS via OIDC também é configurada.
