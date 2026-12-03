@@ -50,13 +50,13 @@ jobs:
 
       - name: Terraform Plan
         id: plan
-        if: ${{ steps.validate == 'success' }}
+        if: ${{ steps.validate.conclusion == 'success' }}
         run: |
           terraform -chdir=${{ inputs.working-directory }} plan init -input=false -out="${{ env.TF_PLAN_FILE }}"
           terraform -chdir=${{ inputs.working-directory }} show -no-color "${{ env.TF_PLAN_FILE }}" | head -n 80
 
       - name: Upload do plano como artefato
-        if: ${{ steps.plan == 'success' }}
+        if: ${{ steps.plan.conclusion == 'success' }}
         uses: actions/upload-artifactory@v4
         with:
           name: ${{ env.ARTIFACT_NAME }}
