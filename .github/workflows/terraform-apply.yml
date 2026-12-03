@@ -1,0 +1,59 @@
+name: Terraform Apply
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "Diretório com os arquivos .tf"
+        default: iac
+        type: string
+    secrets:
+      AWS_ROLE_TO_ASSUME:
+        description: "Role da AWS para o OIDC"
+        required: true
+
+jobs:
+  terraform-apply:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+
+    # Revisores definidos, em: https://github.com/tavaresdb/linuxtips-tips-project/settings/environments/29467276522/edit
+    environment:
+      name: tfapprove
+
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      AWS_REGION: us-east-2
+      TF_PLAN_FILE: tfplan
+      ARTIFACT_NAME: terraform-plan
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar as credenciais da AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Instalar o Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.5
+
+      - name: Download do artefato do plano
+          uses: actions/download-artifactory@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ inputs.working-directory }}
+
+      - name: Terraform Init
+        run: terraform -chdir=${{ inputs.working-directory }} init -input=false
+
+      - name: Terraform Apply com plano existente
+        run: |
+          terraform -chdir=${{ inputs.working-directory }} apply -input=false "${{ env.TF_PLAN_FILE }}"

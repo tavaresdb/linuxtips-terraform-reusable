@@ -52,7 +52,7 @@ jobs:
         id: plan
         if: ${{ steps.validate.conclusion == 'success' }}
         run: |
-          terraform -chdir=${{ inputs.working-directory }} plan init -input=false -out="${{ env.TF_PLAN_FILE }}"
+          terraform -chdir=${{ inputs.working-directory }} plan -input=false -out="${{ env.TF_PLAN_FILE }}"
           terraform -chdir=${{ inputs.working-directory }} show -no-color "${{ env.TF_PLAN_FILE }}" | head -n 80
 
       - name: Upload do plano como artefato
