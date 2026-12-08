@@ -46,7 +46,7 @@ jobs:
           terraform_version: 1.9.5
 
       - name: Download do artefato do plano
-          uses: actions/download-artifactory@v4
+        uses: actions/download-artifactory@v4
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: ${{ inputs.working-directory }}
