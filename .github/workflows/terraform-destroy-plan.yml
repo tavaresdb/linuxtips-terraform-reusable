@@ -1,0 +1,68 @@
+name: Terraform Destroy Plan
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "Diretório com os arquivos .tf"
+        default: iac
+        type: string
+    secrets:
+      AWS_ROLE_TO_ASSUME:
+        description: "Role da AWS para o OIDC"
+        required: true
+
+jobs:
+  terraform-destroy-plan:
+    name: Terraform Destroy Plan
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    env:
+      AWS_REGION: us-east-2
+      TF_PLAN_FILE: tfdestroy
+      ARTIFACT_NAME: terraform-destroy
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar as credenciais da AWS (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Instalar o Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.5
+
+      - name: Terraform Init
+        run: terraform -chdir=${{ inputs.working-directory }} init -input=false
+
+      - name: Terraform Destroy Plan
+        id: destroy_plan
+        run: |
+          terraform -chdir=${{ inputs.working-directory }} plan -destroy -input=false -out="${{ env.TF_PLAN_FILE }}"
+
+      - name: Upload do plano como artefato
+        if: ${{ steps.destroy_plan.conclusion == 'success' }}
+        uses: actions/upload-artifactory@v4
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ inputs.working-directory }}/${{ env.TF_PLAN_FILE }}
+          retention-days: 7 days
+
+  destroy_apply:
+    name: Terraform Destroy Apply
+    needs: terraform-destroy-plan
+    if: ${{ needs.terraform-destroy-plan.result == 'success' }}
+    uses: tavaresdb/linuxtips-terraform-reusable/.github/workflows/terraform-destroy-apply.yml@main
+    with:
+      working-directory: ${{ inputs.working-directory }}
+    secrets:
+      AWS_ROLE_TO_ASSUME: ${{ secrets.AWS_ROLE_TO_ASSUME }}
