@@ -30,6 +30,28 @@ jobs:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
+     # Step temporário
+      - name: Validate OIDC Claims
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+      
+            const payload = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+      
+            const expectedOwner = 'tavaresdb';
+      
+            const validAudience = payload.aud === 'sts.amazonaws.com';
+      
+            const validSubject = payload.sub.startsWith(
+              `repo:${expectedOwner}/`
+            );
+      
+            console.log('Audience corresponde:', validAudience);
+            console.log('Subject corresponde:', validSubject);
+
       - name: Configurar as credenciais da AWS (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
