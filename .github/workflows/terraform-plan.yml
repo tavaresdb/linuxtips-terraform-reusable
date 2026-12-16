@@ -41,7 +41,7 @@ jobs:
               Buffer.from(token.split('.')[1], 'base64url').toString()
             );
       
-            const expectedOwner = 'tavaresdb';
+            const expectedOwner = context.repo.owner;
       
             const validAudience = payload.aud === 'sts.amazonaws.com';
       
