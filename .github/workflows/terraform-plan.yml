@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
 
      # Step temporário
-      - name: Validate OIDC Claims
+      - name: Debug OIDC Subject
         uses: actions/github-script@v7
         with:
           script: |
@@ -41,16 +41,25 @@ jobs:
               Buffer.from(token.split('.')[1], 'base64url').toString()
             );
       
-            const expectedOwner = context.repo.owner;
+            const subject = payload.sub || '';
       
-            const validAudience = payload.aud === 'sts.amazonaws.com';
+            console.log('Audience correta:',
+              payload.aud === 'sts.amazonaws.com');
       
-            const validSubject = payload.sub.startsWith(
-              `repo:${expectedOwner}/`
-            );
+            console.log('Subject inicia com repo:',
+              subject.startsWith('repo:'));
       
-            console.log('Audience corresponde:', validAudience);
-            console.log('Subject corresponde:', validSubject);
+            console.log('Subject utiliza repository_owner:',
+              subject.startsWith(`repo:${context.repo.owner}/`));
+      
+            console.log('Subject utiliza repository:',
+              subject.startsWith(`repo:${context.repo.owner}/${context.repo.repo}:`));
+      
+            console.log('Subject personalizado:',
+              subject.includes('job_workflow_ref:'));
+      
+            console.log('Subject utiliza environment:',
+              subject.includes(':environment:'));
 
       - name: Configurar as credenciais da AWS (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
