@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload do plano como artefato
         if: ${{ steps.destroy_plan.conclusion == 'success' }}
-        uses: actions/upload-artifactory@v4
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ env.ARTIFACT_NAME }}
           path: ${{ inputs.working-directory }}/${{ env.TF_PLAN_FILE }}
