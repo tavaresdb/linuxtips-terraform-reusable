@@ -41,9 +41,9 @@ jobs:
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Instalar o Terraform
-        uses: hashicorp/setup-terraform@v3
+        uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.11.1
+          terraform_version: 1.16.0
 
       - name: Download do artefato do plano
         uses: actions/download-artifact@v4
