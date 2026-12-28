@@ -48,6 +48,7 @@ jobs:
         id: destroy_plan
         run: |
           terraform -chdir=${{ inputs.working-directory }} plan -destroy -input=false -out="${{ env.TF_PLAN_FILE }}"
+          terraform -chdir=${{ inputs.working-directory }} show -no-color "${{ env.TF_PLAN_FILE }}" | head -n 80
 
       - name: Upload do plano como artefato
         if: ${{ steps.destroy_plan.conclusion == 'success' }}
